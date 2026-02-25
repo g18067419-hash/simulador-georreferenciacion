@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Simulador de Georreferenciación y Datum</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+#map {
+    height: 100vh;
+}
+
+.panel {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    z-index: 1000;
+    width: 260px;
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: #0077cc;
+    color: white;
+}
+
+button:hover {
+    background-color: #005fa3;
+}
+
+.info {
+    margin-top: 10px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+    <h3>Simulador SIG</h3>
+    <p><b>Datum actual:</b> <span id="datum">WGS84</span></p>
+    <button onclick="cambiarDatum()">Cambiar a PSAD56</button>
+    <button onclick="resetear()">Resetear</button>
+    <div class="info">
+        <p><b>Explicación:</b></p>
+        <p>Este simulador muestra cómo un punto puede desplazarse cuando se cambia el datum geodésico.</p>
+    </div>
+</div>
+
+<div id="map"></div>
+
+<script>
+
+var map = L.map('map').setView([-16.5, -68.15], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+}).addTo(map);
+
+// Punto original (WGS84)
+var puntoWGS84 = L.marker([-16.5, -68.15]).addTo(map)
+    .bindPopup("Punto en WGS84")
+    .openPopup();
+
+var puntoPSAD = null;
+var linea = null;
+var cambiado = false;
+
+function cambiarDatum() {
+
+    if (!cambiado) {
+
+        // Simulación de desplazamiento de datum (aprox 200m)
+        var nuevaLat = -16.4985;
+        var nuevaLng = -68.1475;
+
+        puntoPSAD = L.marker([nuevaLat, nuevaLng]).addTo(map)
+            .bindPopup("Punto transformado a PSAD56");
+
+        linea = L.polyline([
+            [-16.5, -68.15],
+            [nuevaLat, nuevaLng]
+        ], {color: 'red'}).addTo(map);
+
+        document.getElementById("datum").innerText = "PSAD56";
+        cambiado = true;
+    }
+}
+
+function resetear() {
+
+    if (puntoPSAD) {
+        map.removeLayer(puntoPSAD);
+    }
+
+    if (linea) {
+        map.removeLayer(linea);
+    }
+
+    document.getElementById("datum").innerText = "WGS84";
+    cambiado = false;
+}
+
+</script>
+
+</body>
+</html>
